@@ -14,8 +14,8 @@ import FormControlLabel from "@mui/material/FormControlLabel";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import Paper from "@mui/material/Paper";
-import React, { useCallback, useMemo, useState } from "react";
-import ReactDOM from "react-dom";
+import React, { StrictMode, useCallback, useMemo, useState } from "react";
+import { createRoot } from "react-dom/client";
 
 import Compute from "../components/Compute";
 import ThemeProvider from "@mat3ra/cove/dist/theme/provider/ThemeProvider";
@@ -180,9 +180,7 @@ function App() {
 
     const mockJob = useMemo(() => {
         return {
-            workflow: {
-                usedApplicationNames: [appName],
-            },
+            usedApplicationNames: [appName],
             statusTrack: [
                 { status: "submitted", trackedAt: Date.now() - 3600000 },
                 { status: "running", trackedAt: Date.now() - 1800000 },
@@ -327,4 +325,12 @@ function App() {
     );
 }
 
-ReactDOM.render(<App />, document.getElementById("root"));
+const container = document.getElementById("root");
+if (!container) {
+    throw new Error("Root element not found");
+}
+createRoot(container).render(
+    <StrictMode>
+        <App />
+    </StrictMode>,
+);
