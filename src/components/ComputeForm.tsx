@@ -5,6 +5,7 @@
 /* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable react/prop-types */
 import InfoPopover from "@mat3ra/cove/dist/mui/components/popover/info-popover";
+import { LoadingIndicator } from "@mat3ra/cove/dist/mui-composed/components/loading/LoadingIndicator";
 import RJSForm from "@mat3ra/cove/dist/other/rjsf/RJSForm";
 import CustomObjectFieldTemplate from "@mat3ra/cove/dist/other/rjsf/templates/CustomObjectFieldTemplate";
 import InputWithInfoPopover from "@mat3ra/cove/dist/other/rjsf/widgets/InputWithInfoPopover";
@@ -28,12 +29,10 @@ import omitBy from "lodash/omitBy";
 import React from "react";
 
 import { getChargesUrl } from "../chargesUrl";
+import { resolveUISchema, UISchema } from "../utils/schemas";
 import { getComputeSchema, getComputeValidator } from "../validators";
 import Notify, { AccountUser } from "./Notify";
 import QueuesTable from "./QueuesTable";
-
-import { LoadingIndicator } from "@mat3ra/cove/dist/mui-composed/components/loading/LoadingIndicator";
-import { resolveUISchema, UISchema } from "../utils/schemas";
 
 /** Minimal interface for cluster node objects passed from the host application. */
 export interface ClusterNode {
@@ -57,8 +56,10 @@ function RJSFPopover({ infoPopover }: { infoPopover: { title?: string; content?:
             <InfoPopover title={infoPopover?.title} iconSize="small">
                 <Typography
                     variant="body2"
-                    pb={2}
                     dangerouslySetInnerHTML={{ __html: infoPopover?.content || "" }}
+                    sx={{
+                        pb: 2,
+                    }}
                 />
             </InfoPopover>
         </PositionInfoPopover>
@@ -67,7 +68,13 @@ function RJSFPopover({ infoPopover }: { infoPopover: { title?: string; content?:
 
 function TitleField({ title, id }: { title: string; id: string }) {
     return (
-        <Typography id={id} variant="h6" mb={2}>
+        <Typography
+            id={id}
+            variant="h6"
+            sx={{
+                mb: 2,
+            }}
+        >
             {title}
         </Typography>
     );
@@ -129,8 +136,10 @@ function QueueSelectWidget(props: Record<string, any>) {
                     <InfoPopover title={infoPopover?.title} iconSize="small">
                         <Typography
                             variant="body2"
-                            pb={2}
                             dangerouslySetInnerHTML={{ __html: infoPopover?.content || "" }}
+                            sx={{
+                                pb: 2,
+                            }}
                         />
                     </InfoPopover>
                 </PositionInfoPopover>
@@ -142,7 +151,8 @@ function QueueSelectWidget(props: Record<string, any>) {
                 anchorOrigin={{
                     vertical: "bottom",
                     horizontal: "left",
-                }}>
+                }}
+            >
                 <QueuesTable queues={queues} onQueueClick={handleSelect} />
             </Popover>
         </>
@@ -174,7 +184,8 @@ const getPropsForGroup = (group: { fields: string[] }, props: Record<string, any
     return {
         ...props,
         properties: props.properties.filter(
-            (p: Record<string, any>) => group.fields.some((f: string) => new RegExp(f).test(p.name)) && !p.hidden,
+            (p: Record<string, any>) =>
+                group.fields.some((f: string) => new RegExp(f).test(p.name)) && !p.hidden,
         ),
     };
 };
@@ -198,6 +209,22 @@ function ObjectFieldTemplateWrapper(props: Record<string, any>) {
     );
 }
 
+/**
+ * The property with its select options as `oneOf` entries with a `const` and a `title`, in place of
+ * its `enum`: RJSF 6 dropped `enumNames`.
+ */
+function withSelectOptions(
+    propertySchema: JSONSchema7,
+    options: { value: string; label: string }[],
+): JSONSchema7 {
+    const schemaWithoutEnum = { ...propertySchema };
+    delete schemaWithoutEnum.enum;
+    return {
+        ...schemaWithoutEnum,
+        oneOf: options.map((item) => ({ const: item.value, title: item.label })),
+    };
+}
+
 function buildComputeFormJsonSchema(
     initialSchema: Record<string, any>,
     { clusterOptions, queueOptions, costUrl, selectedQueue, clusterStatusUrl }: Record<string, any>,
@@ -219,11 +246,10 @@ function buildComputeFormJsonSchema(
           })
         : {};
 
-    flattenCluster["cluster.fqdn"] = {
-        ...flattenCluster["cluster.fqdn"],
-        enum: clusterOptions.map((item: Record<string, any>) => item.value),
-        enumNames: clusterOptions.map((item: Record<string, any>) => item.label),
-    };
+    flattenCluster["cluster.fqdn"] = withSelectOptions(
+        flattenCluster["cluster.fqdn"],
+        clusterOptions,
+    );
 
     const schema = {
         type: "object",
@@ -231,11 +257,7 @@ function buildComputeFormJsonSchema(
             ...initialSchema.properties,
             ...flattenCluster,
             ...flattenArguments,
-            queue: {
-                ...initialSchema.properties.queue,
-                enum: queueOptions.map((item: Record<string, any>) => item.value),
-                enumNames: queueOptions.map((item: Record<string, any>) => item.label),
-            },
+            queue: withSelectOptions(initialSchema.properties.queue, queueOptions),
             nodes: {
                 ...initialSchema.properties.nodes,
                 maximum: Number(selectedQueue?.nodeLimit) || undefined,
@@ -381,7 +403,9 @@ export class ComputeForm extends React.Component<ComputeFormProps, ComputeFormSt
         const { formData } = this.state;
         const { clusters } = this.props;
         const cluster = clusters.find((x) => x.hostname === formData["cluster.fqdn"]);
-        const queues = cluster ? cluster.queues.filter((q: Record<string, any>) => q.nodeLimit) : [];
+        const queues = cluster
+            ? cluster.queues.filter((q: Record<string, any>) => q.nodeLimit)
+            : [];
 
         return queues;
     }
@@ -484,7 +508,7 @@ export class ComputeForm extends React.Component<ComputeFormProps, ComputeFormSt
             <Box sx={{ display: "flex" }} id="compute-step-form">
                 <Box sx={{ flexGrow: 1 }}>
                     <Grid container>
-                        <Grid item p={2} {...(gridParams?.left || DEFAULT_GRID_PARAMS.left)}>
+                        <Grid sx={{ p: 2 }} size={gridParams?.left || DEFAULT_GRID_PARAMS.left}>
                             <RJSForm
                                 schema={finalSchema as any}
                                 uiSchema={uiSchema}
@@ -498,7 +522,7 @@ export class ComputeForm extends React.Component<ComputeFormProps, ComputeFormSt
                                 templates={TEMPLATES}
                             />
                         </Grid>
-                        <Grid item p={2} {...(gridParams?.right || DEFAULT_GRID_PARAMS.right)}>
+                        <Grid sx={{ p: 2 }} size={gridParams?.right || DEFAULT_GRID_PARAMS.right}>
                             {isAccountUsersLoading ? (
                                 <LoadingIndicator key="loading-indicator" size="small" included />
                             ) : (
