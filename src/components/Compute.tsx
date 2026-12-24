@@ -1,18 +1,17 @@
 /* eslint-disable jsx-a11y/anchor-is-valid */
 import Dropdown from "@mat3ra/cove/dist/mui/components/dropdown";
 import IconByName from "@mat3ra/cove/dist/mui/components/icon/IconByName";
+import EntityHeader from "@mat3ra/cove/dist/mui-composed/components/entity-header/EntityHeader";
 import { showWarningAlert } from "@mat3ra/cove/dist/other/alerts";
 import Box from "@mui/material/Box";
 import { styled } from "@mui/material/styles";
 import setClass from "classnames";
 import React from "react";
 
+import type { Account, ClusterNode, CoreUser } from "./ComputeForm";
 import { ComputeForm } from "./ComputeForm";
 import type { AccountUser } from "./Notify";
-import { StatusTrackTable, StatusTrackEntry } from "./StatusTrackTable";
-
-import EntityHeader from "@mat3ra/cove/dist/mui-composed/components/entity-header/EntityHeader";
-import type { Account, ClusterNode, CoreUser } from "./ComputeForm";
+import { StatusTrackEntry, StatusTrackTable } from "./StatusTrackTable";
 
 /** Minimal shape `Compute` needs off the host's job entity. */
 export interface ComputeJob {
@@ -169,7 +168,11 @@ class Compute extends React.Component<ComputeProps, ComputeState> {
                     />
                 )}
                 {this.showStatusTrack && (
-                    <Box p={2}>
+                    <Box
+                        sx={{
+                            p: 2,
+                        }}
+                    >
                         <StatusTrackTable entity={job} />
                     </Box>
                 )}
