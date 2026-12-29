@@ -1,24 +1,24 @@
+import ThemeProvider from "@mat3ra/cove/dist/theme/provider/ThemeProvider";
 import JSONSchemasInterface from "@mat3ra/esse/dist/js/esse/JSONSchemasInterface";
 import esseSchemas from "@mat3ra/esse/dist/js/schemas.json";
-import type { JSONSchema7 } from "json-schema";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Divider from "@mui/material/Divider";
 import FormControl from "@mui/material/FormControl";
+import FormControlLabel from "@mui/material/FormControlLabel";
 import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
+import Paper from "@mui/material/Paper";
 import Select from "@mui/material/Select";
 import Stack from "@mui/material/Stack";
 import Switch from "@mui/material/Switch";
-import FormControlLabel from "@mui/material/FormControlLabel";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import Paper from "@mui/material/Paper";
-import React, { useCallback, useMemo, useState } from "react";
-import ReactDOM from "react-dom";
+import type { JSONSchema7 } from "json-schema";
+import React, { StrictMode, useCallback, useMemo, useState } from "react";
+import { createRoot } from "react-dom/client";
 
 import Compute from "../components/Compute";
-import ThemeProvider from "@mat3ra/cove/dist/theme/provider/ThemeProvider";
 
 // Register all ESSE schemas
 JSONSchemasInterface.setSchemas(esseSchemas as unknown as JSONSchema7[]);
@@ -180,9 +180,7 @@ function App() {
 
     const mockJob = useMemo(() => {
         return {
-            workflow: {
-                usedApplicationNames: [appName],
-            },
+            usedApplicationNames: [appName],
             statusTrack: [
                 { status: "submitted", trackedAt: Date.now() - 3600000 },
                 { status: "running", trackedAt: Date.now() - 1800000 },
@@ -216,11 +214,23 @@ function App() {
                 {/* Top bar */}
                 <Stack
                     direction="row"
-                    alignItems="center"
-                    justifyContent="space-between"
-                    sx={{ px: 3, py: 1.5, borderBottom: 1, borderColor: "divider", bgcolor: "background.paper" }}
-                    spacing={2}>
-                    <Typography variant="subtitle1" fontWeight={700}>
+                    spacing={2}
+                    sx={{
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        px: 3,
+                        py: 1.5,
+                        borderBottom: 1,
+                        borderColor: "divider",
+                        bgcolor: "background.paper",
+                    }}
+                >
+                    <Typography
+                        variant="subtitle1"
+                        sx={{
+                            fontWeight: 700,
+                        }}
+                    >
                         IVE — Infrastructure Viewer/Editor
                     </Typography>
 
@@ -230,7 +240,8 @@ function App() {
                         <Select
                             value={appName}
                             label="Application"
-                            onChange={(e) => setAppName(e.target.value)}>
+                            onChange={(e) => setAppName(e.target.value)}
+                        >
                             <MenuItem value="espresso">Quantum ESPRESSO</MenuItem>
                             <MenuItem value="vasp">VASP (Base Compute)</MenuItem>
                         </Select>
@@ -289,8 +300,14 @@ function App() {
                             display: "flex",
                             flexDirection: "column",
                             gap: 2,
-                        }}>
-                        <Typography variant="subtitle1" fontWeight={600}>
+                        }}
+                    >
+                        <Typography
+                            variant="subtitle1"
+                            sx={{
+                                fontWeight: 600,
+                            }}
+                        >
                             Live Serialized Compute State (JSON)
                         </Typography>
                         <TextField
@@ -304,11 +321,16 @@ function App() {
                                 setJsonError("");
                             }}
                             error={!!jsonError}
-                            helperText={jsonError || "You can edit this JSON and click 'LOAD JSON' to update the form."}
-                            inputProps={{
-                                style: {
-                                    fontFamily: "monospace",
-                                    fontSize: "0.85rem",
+                            helperText={
+                                jsonError ||
+                                "You can edit this JSON and click 'LOAD JSON' to update the form."
+                            }
+                            slotProps={{
+                                htmlInput: {
+                                    style: {
+                                        fontFamily: "monospace",
+                                        fontSize: "0.85rem",
+                                    },
                                 },
                             }}
                         />
@@ -317,7 +339,8 @@ function App() {
                             color="primary"
                             onClick={handleLoadJson}
                             disabled={!jsonInput}
-                            fullWidth>
+                            fullWidth
+                        >
                             LOAD JSON
                         </Button>
                     </Box>
@@ -327,4 +350,12 @@ function App() {
     );
 }
 
-ReactDOM.render(<App />, document.getElementById("root"));
+const container = document.getElementById("root");
+if (!container) {
+    throw new Error("Root element not found");
+}
+createRoot(container).render(
+    <StrictMode>
+        <App />
+    </StrictMode>,
+);

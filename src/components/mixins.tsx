@@ -95,7 +95,8 @@ export const ComputableEntityMixin = <TBase extends Constructor>(superclass: TBa
                           <Alert
                               severity="error"
                               key={idx}
-                              onClose={() => this.handleErrorAlertDismiss(idx)}>
+                              onClose={() => this.handleErrorAlertDismiss(idx)}
+                          >
                               {err.message}
                               <br />
                               {Boolean(err.traceback) && (
@@ -120,7 +121,8 @@ export const ComputableEntityMixin = <TBase extends Constructor>(superclass: TBa
                     <Alert
                         severity="warning"
                         key={idx}
-                        onClose={() => this.handleWarningAlertDismiss(idx)}>
+                        onClose={() => this.handleWarningAlertDismiss(idx)}
+                    >
                         {warningConfig.message}
                     </Alert>
                 ) : null;

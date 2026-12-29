@@ -2,6 +2,7 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/anchor-is-valid */
+import AccountCard from "@mat3ra/cove/dist/mui-composed/components/account/AccountCard";
 import { EMAIL_NOTIFICATIONS } from "@mat3ra/ide";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -16,8 +17,6 @@ import Select, { SelectChangeEvent } from "@mui/material/Select";
 import Typography from "@mui/material/Typography";
 import setClass from "classnames";
 import React from "react";
-
-import AccountCard from "@mat3ra/cove/dist/mui-composed/components/account/AccountCard";
 
 /** Minimal shape of an account-user entry, as passed from the host application. */
 export interface AccountUser {
@@ -47,10 +46,12 @@ const IS_END = "isEnd";
 
 const MenuProps = {
     id: "users-multiselect-menu",
-    PaperProps: {
-        style: {
-            maxHeight: 224,
-            width: 250,
+    slotProps: {
+        paper: {
+            style: {
+                maxHeight: 224,
+                width: 250,
+            },
         },
     },
 };
@@ -164,13 +165,16 @@ class Notify extends React.Component<NotifyProps, NotifyState> {
                 throw new Error(`Not supported optionName ${optionName}`);
         }
 
-        this.setState((prevState) => ({ ...prevState, ...updatedState }), () => {
-            const { notify, selectedUsers: users } = this.state;
-            onUpdate({
-                notify: users.length ? notify : EMAIL_NOTIFICATIONS.never,
-                email: users.length ? users.map((user) => user.entity.email).join(",") : "",
-            });
-        });
+        this.setState(
+            (prevState) => ({ ...prevState, ...updatedState }),
+            () => {
+                const { notify, selectedUsers: users } = this.state;
+                onUpdate({
+                    notify: users.length ? notify : EMAIL_NOTIFICATIONS.never,
+                    email: users.length ? users.map((user) => user.entity.email).join(",") : "",
+                });
+            },
+        );
     }
 
     toggleBeginOption() {
@@ -232,7 +236,12 @@ class Notify extends React.Component<NotifyProps, NotifyState> {
         return (
             <Paper sx={{ mb: 3, p: 3 }}>
                 <Box>
-                    <Typography variant="subtitle1" mb={1}>
+                    <Typography
+                        variant="subtitle1"
+                        sx={{
+                            mb: 1,
+                        }}
+                    >
                         Notifications
                     </Typography>
                     <FormControl fullWidth>
@@ -250,12 +259,14 @@ class Notify extends React.Component<NotifyProps, NotifyState> {
                                     .join(", ");
                             }}
                             MenuProps={MenuProps}
-                            disabled={!editable}>
+                            disabled={!editable}
+                        >
                             {accountUsers.map((item) => (
                                 <MenuItem
                                     key={item.entity.id}
                                     value={item as unknown as string}
-                                    className="users-multiselect-item">
+                                    className="users-multiselect-item"
+                                >
                                     <Checkbox
                                         checked={
                                             !!selectedUsers.find(
@@ -272,9 +283,20 @@ class Notify extends React.Component<NotifyProps, NotifyState> {
                         </Select>
                     </FormControl>
                 </Box>
-                <Box sx={{ display: "flex", flexDirection: "column" }} mt={2}>
+                <Box
+                    sx={{
+                        mt: 2,
+                        display: "flex",
+                        flexDirection: "column",
+                    }}
+                >
                     <Typography variant="subtitle1">Events</Typography>
-                    <Typography variant="caption" mb={1}>
+                    <Typography
+                        variant="caption"
+                        sx={{
+                            mb: 1,
+                        }}
+                    >
                         Choose events to trigger notifications
                     </Typography>
                     <ButtonGroup size="small">
@@ -287,7 +309,8 @@ class Notify extends React.Component<NotifyProps, NotifyState> {
                             variant={isBegin ? "contained" : "outlined"}
                             disabled={!editable || !isSelectedUsers}
                             id="email-opt-b"
-                            onClick={() => this.toggleOption(IS_BEGIN)}>
+                            onClick={() => this.toggleOption(IS_BEGIN)}
+                        >
                             Started
                         </Button>
                         <Button
@@ -299,7 +322,8 @@ class Notify extends React.Component<NotifyProps, NotifyState> {
                             variant={isAbort ? "contained" : "outlined"}
                             disabled={!editable || !isSelectedUsers}
                             id="email-opt-a"
-                            onClick={() => this.toggleOption(IS_ABORT)}>
+                            onClick={() => this.toggleOption(IS_ABORT)}
+                        >
                             Aborted
                         </Button>
                         <Button
@@ -311,7 +335,8 @@ class Notify extends React.Component<NotifyProps, NotifyState> {
                             variant={isEnd ? "contained" : "outlined"}
                             disabled={!editable || !isSelectedUsers}
                             id="email-opt-e"
-                            onClick={() => this.toggleOption(IS_END)}>
+                            onClick={() => this.toggleOption(IS_END)}
+                        >
                             Ended
                         </Button>
                     </ButtonGroup>
